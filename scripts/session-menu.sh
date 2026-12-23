@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# 生成并显示“上拉 session 菜单”（调用 tmux display-menu）。
+# Build and show the "pull-up" session menu (calls tmux display-menu).
 #
-# 用法: session-menu.sh [client_tty] [socket_path]
-# 直接手动跑也可以: session-menu.sh            # 需要在一个 tmux 客户端里，或 -c 参数能找到客户端
+# Usage: session-menu.sh [client_tty] [socket_path]
+# Can also be run by hand: session-menu.sh
 set -u
 
 client="${1:-}"
@@ -40,7 +40,8 @@ else
 	c_opt=""
 fi
 
-# 当前 client 所在的 session / pane：display-menu 在 3.8+ 需要 -t 定位到正确窗口
+# Current client's session / pane: display-menu needs -t to pick the right
+# window (menus belong to a window since tmux 3.8).
 cur="$("${T[@]}" display-message -p "${c_args[@]}" '#{client_session}' 2>/dev/null)"
 pane="$("${T[@]}" display-message -p -t "=$cur:" '#{pane_id}' 2>/dev/null)"
 
@@ -48,7 +49,8 @@ args=()
 i=0
 while IFS= read -r s; do
 	[ -n "$s" ] || continue
-	# 菜单条目名和命令都会被当作 tmux 格式展开，所以 '#' 需要转义成 '##'
+	# Menu item names and commands are expanded as tmux formats, so '#' must
+	# be escaped to '##'.
 	esc="${s//#/##}"
 	if [ "$s" = "$cur" ]; then
 		label="$marker$esc"
